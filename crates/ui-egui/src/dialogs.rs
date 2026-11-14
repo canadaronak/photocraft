@@ -139,6 +139,7 @@ pub(crate) mod params {
         },
         ParamFamily { document: Some(file_info_document), ..ParamFamily::new(|key| key == "file.fileInfo", run_file_info) },
         ParamFamily {
+            check: Some(lens_batch_ui::check),
             listing: Some(lens_batch_ui::listing),
             cancel: Some(filter_dialog::cancel),
             ..ParamFamily::new(|key| key == lens_batch_ui::COMMAND, filter_dialog::run)
