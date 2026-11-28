@@ -44,7 +44,7 @@ pub(crate) fn hex(c: [f32; 3]) -> String {
 fn rows(app: &PhotocraftApp, foreground: [f32; 3], first_pattern: Option<String>, preserve: Option<bool>) -> Vec<Param> {
     let contents = CONTENTS.iter().map(|(k, l)| (k.to_string(), Label::from(tl!(l)))).collect();
     let mut rows = vec![
-        Param::new("contents", tl!("Contents:"), ParamKind::choice(contents, Some("foreground".into()))),
+        Param::new("contents", tl!("Contents:"), ParamKind::choice(contents, Some("contentAware".into()))),
         Param::new("color", tl!("Color:"), ParamKind::color(Some(foreground))).visible_when("contents", "color"),
         Param::new("pattern", tl!("Custom Pattern:"), ParamKind::pattern(first_pattern)).visible_when("contents", "pattern"),
         Param::new("colorAdaptation", tl!("Color Adaptation"), ParamKind::bool(true)).visible_when("contents", "contentAware"),
@@ -54,10 +54,10 @@ fn rows(app: &PhotocraftApp, foreground: [f32; 3], first_pattern: Option<String>
 }
 
 /// Photoshop's Fill defaults, which Alt+Reset restores instead of the last-used values; a forced Preserve Transparency
-/// keeps its state.
+/// keeps its state. Contents opens on Content-Aware, as the reference does (#14642).
 fn defaults(foreground: [f32; 3], first_pattern: Option<String>, inks: Option<[f32; 4]>, preserve: Option<bool>) -> DialogFields {
     let mut f = DialogFields::new();
-    f.set("contents", "foreground");
+    f.set("contents", "contentAware");
     f.set("color", FieldValue::Color(foreground));
     f.set(crate::color_picker_ui::ink_field("color"), crate::color_picker_ui::ink_value(craft::theme::Srgba::from_rgb_array(foreground), inks));
     if let Some(id) = first_pattern {
@@ -172,5 +172,7 @@ pub(crate) fn run(app: &mut PhotocraftApp, ctx: &egui::Context, result: ParamRes
 mod opacity_alert_tests;
 #[cfg(test)]
 mod preserve_transparency_state_tests;
+#[cfg(test)]
+mod reset_contents_tests;
 #[cfg(test)]
 mod tests;
